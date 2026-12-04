@@ -70,7 +70,8 @@ deegee:
   payments:
     # Which mobile money provider actually moves money. "mock" prompts nobody and approves on a
     # timer, which is what development and the tests want. "dusupay" reaches MTN and Airtel for
-    # real, and needs the four dusupay values below.
+    # real, and needs the four dusupay values below. "swarmbyte" does too, with the swarmbyte
+    # values below, and unlike DPO it also pays out.
     provider: ${DEEGEE_PAYMENTS_PROVIDER:mock}
     # Who sends money OUT. Defaults to the collections provider, which is right for anyone who
     # does both. DPO collects but publishes no payout API, so with DPO this has to name someone
@@ -100,6 +101,24 @@ deegee:
       # Turning this off means Deegee pays it out of its own share -- and means taking the
       # matching warning off the checkout screen.
       charge-customer: ${DEEGEE_DUSUPAY_CHARGE_CUSTOMER:true}
+    swarmbyte:
+      # Collects and pays out, so DEEGEE_PAYMENTS_PROVIDER=swarmbyte alone is enough.
+      base-url: ${DEEGEE_SWARMBYTE_BASE_URL:https://core.swarmbyte.com}
+      # From the merchant dashboard at pay.swarmbyte.com. Their API only answers requests from an
+      # IP address on the allowlist there, so the server's outbound address has to be added first
+      # or every call comes back 403.
+      api-key: ${DEEGEE_SWARMBYTE_API_KEY:}
+      api-secret: ${DEEGEE_SWARMBYTE_API_SECRET:}
+      # The wallet collections land in and payouts are paid from. Payouts fail while it is empty.
+      wallet: ${DEEGEE_SWARMBYTE_WALLET:main}
+      # The disbursement PIN from the dashboard. Whoever holds it and the secret can pay anyone.
+      pin: ${DEEGEE_SWARMBYTE_PIN:}
+      # Where Swarmbyte can reach this API (no trailing slash), e.g. https://deegee-api.onrender.com.
+      public-url: ${DEEGEE_PUBLIC_API_URL:}
+      # A long random string. Swarmbyte does not sign its webhooks, so this is part of the address
+      # it calls: .../v1/webhooks/swarmbyte/<this>. The endpoint also believes nothing it is told,
+      # but there is no reason to publish the address.
+      webhook-secret: ${DEEGEE_SWARMBYTE_WEBHOOK_SECRET:}
     # Mock mobile money: approves every top-up after a short delay, as if the user entered their PIN.
     mock-auto-approve: true
     mock-approve-delay: 2s

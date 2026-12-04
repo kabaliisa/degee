@@ -76,5 +76,20 @@ services:
         sync: false
       - key: DEEGEE_DUSUPAY_SIGNING_KEY
         sync: false
+      # Swarmbyte (collects and pays out). The API only answers calls from IP addresses allowlisted
+      # in their dashboard, at most three, so add this service's outbound addresses there first.
+      # DEEGEE_PUBLIC_API_URL is this service's own public address, which their webhooks call back.
+      - key: DEEGEE_SWARMBYTE_API_KEY
+        sync: false
+      - key: DEEGEE_SWARMBYTE_API_SECRET
+        sync: false
+      - key: DEEGEE_SWARMBYTE_PIN
+        sync: false
+      - key: DEEGEE_SWARMBYTE_WALLET
+        sync: false
+      - key: DEEGEE_PUBLIC_API_URL
+        sync: false
+      - key: DEEGEE_SWARMBYTE_WEBHOOK_SECRET
+        generateValue: true
       - key: DEEGEE_ADMIN_PHONES
         sync: false

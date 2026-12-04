@@ -296,6 +296,29 @@ signature at all — anyone could send one — so it is treated as a nudge: it n
 Deegee then asks DPO over an authenticated connection what really happened. That answer moves the
 money. A forged DPO callback achieves nothing but a wasted question.
 
+**Swarmbyte is written but has never spoken to Swarmbyte.** It is the one provider that both
+collects and pays out, so `DEEGEE_PAYMENTS_PROVIDER=swarmbyte` alone is enough. It is built against
+their public API docs and tested against a stand-in server; no call has ever left for
+`core.swarmbyte.com`. Its webhooks are unsigned, so they get the DPO treatment: a webhook only names
+a transaction, and Deegee asks Swarmbyte what happened before anything moves. The status answer
+carries the reference Deegee sent, which is how the right order or withdrawal is found, because the
+webhook body carries none. `AMBIGUOUS` is left unsettled on purpose and logged loudly. The docs leave
+these open, and each needs an answer from Swarmbyte before real money:
+
+- *Who holds the wallet, and under which licence.* "Collect, hold and pay out" means someone is
+  keeping fans' and artists' money.
+- *Settlement and fees.* Collections credit the wallet net of a fee, and a payout debits the amount
+  plus a fee, so the real wallet runs below `PROVIDER_CLEARING` by exactly the fees. The ledger does
+  not model that yet; a fee account is the fix once the rates are known.
+- *The IP allowlist.* Every call, including asking for a token, must come from an address on a list
+  of at most three. Render's outbound addresses have to fit on it, or a static-IP proxy is needed.
+- *KYC.* Their docs say an unverified merchant is refused, so this cannot be switched on before the
+  business is registered.
+- *No sandbox, retry policy or full status list is documented.* Nothing polls pending payments, so
+  a webhook that never arrives (the free API may be asleep when it does) leaves a payment pending.
+- *The payout wallet must be funded by hand.* An empty wallet surfaces as `PAYOUT_WALLET_EMPTY` on
+  approving a withdrawal, and the withdrawal stays where it was until it is approved again.
+
 **DusuPay is written but has never spoken to DusuPay.** The integration is built against their
 published contract and tested against a stub; no call has ever left for `sandboxapi.dusupay.com`,
 because this machine cannot reach it. Everything up to the first real sandbox call is done;
