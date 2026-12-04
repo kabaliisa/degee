@@ -63,6 +63,18 @@ deegee:
     jwt-secret: ${DEEGEE_JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
     access-token-ttl: 15m
     refresh-token-ttl: 30d
+  sms:
+    # Who delivers sign-in codes. Blank logs the code instead, which is what development and the tests
+    # want and which means no real person can sign in. "africastalking" sends an SMS.
+    provider: ${DEEGEE_SMS_PROVIDER:}
+    africastalking:
+      base-url: ${DEEGEE_AT_BASE_URL:https://api.africastalking.com}
+      # "sandbox" while testing: the sandbox sends nothing to a real phone.
+      username: ${DEEGEE_AT_USERNAME:sandbox}
+      api-key: ${DEEGEE_AT_API_KEY:}
+      # An approved alphanumeric sender ID (their support registers one in one to three working
+      # days), or blank to use their shared route.
+      sender-id: ${DEEGEE_AT_SENDER_ID:}
   otp:
     ttl: 5m
     max-attempts: 5

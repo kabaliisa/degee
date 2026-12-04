@@ -259,6 +259,16 @@ same script.
 
 What is not built, not decided, or knowingly wrong. Roughly in the order they would hurt.
 
+**Sign-in codes are built to send by SMS but nothing is switched on.** Until `DEEGEE_SMS_PROVIDER=africastalking`
+is set, the only sender writes each code to the server log, so no real person can sign in: the code
+exists only for someone reading Render's logs. The Africa's Talking sender is written and tested
+against a stand-in server; no SMS has been sent through the real service. It needs an account, an API
+key (`DEEGEE_AT_API_KEY`) and the application's username (`DEEGEE_AT_USERNAME`; `sandbox` sends
+nothing to a real phone). A production sender ID (`DEEGEE_AT_SENDER_ID`) has to be registered with
+them first, and an unapproved one is refused. Nobody has checked their Ugandan routes, whether they
+treat these as promotional messages that a recipient can opt out of, or what a message costs. A failed
+send tells the person the code did not go, and does not count against their five requests an hour.
+
 **Notifications are built but send nothing yet.** The whole chain works — a sale fires an event, the
 event becomes words, and the words go to every phone the artist has registered — but two things are
 missing before anything reaches a handset. `deegee.notify.provider` is `log`, which writes each

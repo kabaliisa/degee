@@ -91,5 +91,15 @@ services:
         sync: false
       - key: DEEGEE_SWARMBYTE_WEBHOOK_SECRET
         generateValue: true
+      # Sign-in codes by SMS. Set DEEGEE_SMS_PROVIDER=africastalking once the account exists; until
+      # then the code is only written to the server log and no real person can sign in.
+      - key: DEEGEE_SMS_PROVIDER
+        sync: false
+      - key: DEEGEE_AT_USERNAME
+        sync: false
+      - key: DEEGEE_AT_API_KEY
+        sync: false
+      - key: DEEGEE_AT_SENDER_ID
+        sync: false
       - key: DEEGEE_ADMIN_PHONES
         sync: false
