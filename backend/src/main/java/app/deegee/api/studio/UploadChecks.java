@@ -34,6 +34,8 @@ class UploadChecks {
     static final int MIN_SONG_SEC = 30;
     static final int MAX_SONG_SEC = 20 * 60;
     static final int MIN_COVER_PX = 400;
+    /** A photo runs full-bleed behind the home screen, so it needs more pixels than a cover. */
+    static final int MIN_PHOTO_PX = 600;
     static final long MAX_COVER_BYTES = 10L * 1024 * 1024;
     static final long MAX_LETTER_BYTES = 10L * 1024 * 1024;
 
@@ -79,6 +81,23 @@ class UploadChecks {
         if (image.getWidth() < MIN_COVER_PX || image.getHeight() < MIN_COVER_PX) {
             discard(file);
             throw unprocessable("IMAGE_TOO_SMALL", "Covers must be at least 400 × 400 pixels.");
+        }
+        return new Staged(file, ext.equals("jpeg") ? "jpg" : ext);
+    }
+
+    /** An artist photo: a JPG or PNG at least 600×600 pixels. */
+    Staged photo(MultipartFile upload) {
+        if (upload.getSize() > MAX_COVER_BYTES) throw unprocessable("FILE_TOO_BIG", "Photos must be under 10 MB.");
+        String ext = extension(upload, IMAGE_TYPES, "Upload the photo as a JPG or PNG.");
+        Path file = stage(upload, ext);
+        BufferedImage image = readImage(file);
+        if (image == null) {
+            discard(file);
+            throw unprocessable("IMAGE_UNREADABLE", "We couldn't open that image. Try another JPG or PNG.");
+        }
+        if (image.getWidth() < MIN_PHOTO_PX || image.getHeight() < MIN_PHOTO_PX) {
+            discard(file);
+            throw unprocessable("IMAGE_TOO_SMALL", "Photos must be at least 600 × 600 pixels.");
         }
         return new Staged(file, ext.equals("jpeg") ? "jpg" : ext);
     }

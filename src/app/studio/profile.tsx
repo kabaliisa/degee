@@ -1,9 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { editMyProfile, getMyArtist, type ArtistProfile } from '../../api/studio';
+import { mediaUrl } from '../../api/catalog';
+import { editMyProfile, getMyArtist, removePhoto, uploadPhoto, type ArtistProfile } from '../../api/studio';
 import type { Genre } from '../../api/types';
+import { Art } from '../../components/Art';
 import { ErrorText, Field } from '../../components/studio/Form';
 import { Button, Chip, EmptyState, FormScrollView } from '../../components/ui';
 import { useLoad } from '../../hooks/useLoad';
@@ -43,6 +46,29 @@ function ProfileForm({ artist }: { artist: ArtistProfile }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [photoUrl, setPhotoUrl] = useState(artist.photoUrl);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+
+  // The photo saves the moment it is chosen, apart from the form below: it is a file, not a field,
+  // and making an artist press Save to keep a picture they just picked is how they lose it.
+  const changePhoto = async (action: () => Promise<ArtistProfile | null>) => {
+    setPhotoError(null);
+    setPhotoBusy(true);
+    try {
+      const updated = await action();
+      if (updated) setPhotoUrl(updated.photoUrl);
+    } catch (e) {
+      setPhotoError((e as Error).message);
+    }
+    setPhotoBusy(false);
+  };
+  const choosePhoto = () => changePhoto(async () => {
+    const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.9 });
+    if (picked.canceled) return null;
+    const a = picked.assets[0];
+    return uploadPhoto({ uri: a.uri, name: a.fileName ?? 'photo.jpg', mimeType: a.mimeType, file: a.file });
+  });
 
   const handleMoved = handle.trim().toLowerCase() !== artist.slug;
   const handleError = handleMoved ? handleProblem(handle) : null;
@@ -85,6 +111,20 @@ function ProfileForm({ artist }: { artist: ArtistProfile }) {
 
   return (
     <FormScrollView contentContainerStyle={styles.content}>
+      <View>
+        <View style={styles.photoRow}>
+          <Art seed={artist.id} size={84} photo={false} uri={photoUrl ? mediaUrl(photoUrl) : null} />
+          <View style={styles.photoActions}>
+            <Button label={photoUrl ? 'Change photo' : 'Choose photo'} onPress={choosePhoto} loading={photoBusy} />
+            {photoUrl ? <Pressable onPress={() => changePhoto(removePhoto)} disabled={photoBusy} accessibilityRole="button">
+              <Text style={styles.removeLink}>Remove photo</Text>
+            </Pressable> : null}
+          </View>
+        </View>
+        <Text style={[type.small, styles.photoHint]}>JPG or PNG, at least 600 × 600 pixels. Fans see this on your page and the home screen.</Text>
+        <ErrorText message={photoError} />
+      </View>
+
       <Field label="Artist name" value={name} onChangeText={setName} maxLength={60}
         hint="Shown on your profile, your releases and every receipt." />
 
@@ -165,6 +205,10 @@ function whenReadable(iso: string): string {
 
 const styles = StyleSheet.create({
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl * 2, width: '100%', maxWidth: 680, alignSelf: 'center' },
+  photoRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
+  photoActions: { alignItems: 'flex-start', gap: space.sm },
+  photoHint: { color: colors.textFaint, marginTop: space.sm },
+  removeLink: { ...type.smallBold, color: colors.danger },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.sm },
 
   handlePrefix: { ...type.body, color: colors.textFaint },

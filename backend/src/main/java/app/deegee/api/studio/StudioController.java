@@ -100,6 +100,16 @@ class StudioController {
         studio.deleteRelease(CurrentUser.id(jwt), id);
     }
 
+    @PutMapping(path = "/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    ArtistProfile photo(@AuthenticationPrincipal Jwt jwt, @RequestParam("file") MultipartFile file) {
+        return ArtistProfile.of(studio.uploadPhoto(CurrentUser.id(jwt), file), clock.instant());
+    }
+
+    @DeleteMapping("/photo")
+    ArtistProfile removePhoto(@AuthenticationPrincipal Jwt jwt) {
+        return ArtistProfile.of(studio.removePhoto(CurrentUser.id(jwt)), clock.instant());
+    }
+
     @PutMapping(path = "/releases/{id}/cover", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     StudioRelease cover(@AuthenticationPrincipal Jwt jwt, @PathVariable String id, @RequestParam("file") MultipartFile file) {
         return studio.uploadCover(CurrentUser.id(jwt), id, file);

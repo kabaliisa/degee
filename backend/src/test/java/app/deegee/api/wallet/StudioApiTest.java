@@ -221,6 +221,45 @@ class StudioApiTest extends StudioTestSupport {
     }
 
     @Test
+    void anApprovedArtistCanAddAndRemoveTheirPhoto() throws Exception {
+        String phone = newPhone();
+        String token = signIn(phone);
+        String name = uniqueName("Photo Act");
+        String id = JsonPath.read(call(post("/v1/artist/application").content(json(
+                "{'name':'%s','city':'Kampala','genres':['Afrobeat'],'payoutPhone':'0772123456'}", name)), token)
+                .andReturn().getResponse().getContentAsString(), "$.id");
+
+        // Not before approval, same as the rest of the profile.
+        upload("/v1/artist/photo", token, "me.png", png(700))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("NOT_APPROVED_YET"));
+        call(post("/v1/admin/artists/" + id + "/approve"), adminToken()).andExpect(status().isNoContent());
+
+        call(get("/v1/artist/me"), token).andExpect(jsonPath("$.photoUrl").doesNotExist());
+        mvc.perform(get("/v1/catalog/artists/" + id)).andExpect(jsonPath("$.artist.photoUrl").doesNotExist());
+
+        upload("/v1/artist/photo", token, "me.png", png(300))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("IMAGE_TOO_SMALL"));
+        upload("/v1/artist/photo", token, "me.gif", png(700))
+                .andExpect(status().isUnprocessableEntity());
+
+        String body = upload("/v1/artist/photo", token, "me.png", png(700))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String photoUrl = JsonPath.read(body, "$.photoUrl");
+        assertThat(photoUrl).startsWith("/v1/media/covers/");
+        mvc.perform(get(photoUrl)).andExpect(status().isOk()).andExpect(content().contentType("image/png"));
+        mvc.perform(get("/v1/catalog/artists/" + id)).andExpect(jsonPath("$.artist.photoUrl").value(photoUrl));
+
+        // Replacing it removes the old file.
+        String replaced = JsonPath.read(upload("/v1/artist/photo", token, "again.png", png(800))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(), "$.photoUrl");
+        assertThat(replaced).isNotEqualTo(photoUrl);
+        mvc.perform(get(photoUrl)).andExpect(status().isNotFound());
+
+        call(delete("/v1/artist/photo"), token).andExpect(status().isOk()).andExpect(jsonPath("$.photoUrl").doesNotExist());
+        mvc.perform(get(replaced)).andExpect(status().isNotFound());
+    }
+
+    @Test
     void albumsNeedEnoughSongsAndAFairPrice() throws Exception {
         String artist = approvedArtist(newPhone(), uniqueName("Album Act"));
         String id = JsonPath.read(call(post("/v1/artist/releases").content(json("{'title':'Big One','type':'ALBUM','priceUgx':9000}")), artist)

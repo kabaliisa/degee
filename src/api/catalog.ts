@@ -1,5 +1,5 @@
 import type { ImageSourcePropType } from 'react-native';
-import { placeholderPhoto } from '../lib/photos';
+import { hasPhoto as placeholderPhotoExists, placeholderPhoto } from '../lib/photos';
 /**
  * Catalog service: the one place the app gets artists, releases and songs from.
  *
@@ -103,11 +103,16 @@ export const buyersFor = (trackId: string) => seeded(trackId, 80, 2400);
 /** Turns an API path (e.g. /v1/media/covers/…) into a full URL. */
 export const mediaUrl = (path: string) => (path.startsWith('http') ? path : `${API_URL}${path}`);
 
+/** Whether we hold a real photograph for this id: one the artist uploaded, or a demo portrait. */
+export const hasPhoto = (id: string): boolean => !!getArtist(id)?.photoUrl || placeholderPhotoExists(id);
+
 /**
  * Cover or artist photo for an id: the uploaded cover when a release has one, otherwise a placeholder
  * photo shipped with the app (the demo catalogue and artist photos, until artists can upload them).
  */
 export const photoSource = (id: string): ImageSourcePropType | null => {
+  const own = getArtist(id)?.photoUrl;
+  if (own) return { uri: mediaUrl(own) };
   const cover = getRelease(id)?.coverUrl;
   if (cover) return { uri: mediaUrl(cover) };
   return placeholderPhoto(id);

@@ -14,6 +14,8 @@ export type Artist = {
   genres: Genre[];
   verified: boolean;
   colors: [string, string];
+  /** A path on the API to the artist's own photo; absent until they upload one. */
+  photoUrl?: string | null;
 };
 
 export type Track = {

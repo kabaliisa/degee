@@ -257,6 +257,35 @@ public class StudioService {
         return view(release);
     }
 
+    /** The artist's own photo. Same rule as editing the profile: only once approved. */
+    @Transactional
+    public Artist uploadPhoto(UUID userId, MultipartFile file) {
+        Artist artist = approvedArtist(userId);
+        UploadChecks.Staged staged = uploads.photo(file);
+        String old = artist.getPhotoKey();
+        artist.setPhotoKey(storage.store(Folder.COVERS, staged.file(), staged.extension()));
+        storage.delete(old);
+        return artist;
+    }
+
+    @Transactional
+    public Artist removePhoto(UUID userId) {
+        Artist artist = approvedArtist(userId);
+        String old = artist.getPhotoKey();
+        artist.setPhotoKey(null);
+        storage.delete(old);
+        return artist;
+    }
+
+    private Artist approvedArtist(UUID userId) {
+        Artist artist = myArtist(userId);
+        if (!artist.isActive()) {
+            throw new ApiException(HttpStatus.CONFLICT, "NOT_APPROVED_YET",
+                    "Your application is still being reviewed. Add a photo once you're approved.");
+        }
+        return artist;
+    }
+
     // ---- songs ------------------------------------------------------------------------------
 
     @Transactional

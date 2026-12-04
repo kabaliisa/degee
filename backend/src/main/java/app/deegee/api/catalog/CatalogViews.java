@@ -12,9 +12,10 @@ public final class CatalogViews {
 
     /** {@code slug}: the artist's address, deegee.ug/{slug}. Stored, so a rename never moves it. */
     public record ArtistView(String id, String name, String slug, String city, String bio, List<String> genres,
-                             boolean verified, List<String> colors) {
+                             boolean verified, List<String> colors, String photoUrl) {
         public static ArtistView of(Artist a) {
-            return new ArtistView(a.getId(), a.getName(), a.getSlug(), a.getCity(), a.getBio(), a.getGenres(), a.isVerified(), a.getColors());
+            return new ArtistView(a.getId(), a.getName(), a.getSlug(), a.getCity(), a.getBio(), a.getGenres(), a.isVerified(), a.getColors(),
+                    coverPath(a.getPhotoKey()));
         }
     }
 

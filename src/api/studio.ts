@@ -14,6 +14,8 @@ export type ArtistProfile = {
   status: ArtistStatus; reviewNote: string | null; verified: boolean; payoutPhone: string | null; payoutProvider: string | null;
   /** The artist's address: deegee.ug/{slug}. Only moves when the artist deliberately moves it. */
   slug: string;
+  /** A path on the API to the artist's photo, or null before they add one. */
+  photoUrl: string | null;
   /** When withdrawals work again after the payout number moved, or null when nothing is held. */
   payoutHeldUntil: string | null;
 };
@@ -85,6 +87,8 @@ export const getMyRelease = (id: string) => api<StudioRelease>('GET', r(id));
 export const createRelease = (input: ReleaseInput) => api<StudioRelease>('POST', '/v1/artist/releases', { body: input });
 export const editRelease = (id: string, input: ReleaseInput) => api<StudioRelease>('PATCH', r(id), { body: input });
 export const deleteRelease = (id: string) => api<void>('DELETE', r(id));
+export const uploadPhoto = (file: PickedFile) => upload<ArtistProfile>('/v1/artist/photo', file);
+export const removePhoto = () => api<ArtistProfile>('DELETE', '/v1/artist/photo');
 export const uploadCover = (id: string, file: PickedFile) => upload<StudioRelease>(`${r(id)}/cover`, file);
 
 export const addTrack = (id: string, input: TrackInput) => api<StudioRelease>('POST', `${r(id)}/tracks`, { body: input });

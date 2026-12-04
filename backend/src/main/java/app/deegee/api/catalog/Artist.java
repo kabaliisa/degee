@@ -53,6 +53,9 @@ public class Artist {
     @Column(nullable = false, length = 10)
     private Status status;
 
+    @Column(name = "photo_key", length = 200)
+    private String photoKey;
+
     @Column(name = "owner_user_id")
     private UUID ownerUserId;
 
@@ -149,6 +152,8 @@ public class Artist {
         this.reviewNote = note;
     }
 
+    public String getPhotoKey() { return photoKey; }
+    public void setPhotoKey(String photoKey) { this.photoKey = photoKey; }
     public String getId() { return id; }
     public String getName() { return name; }
     public String getSlug() { return slug; }
